@@ -19258,7 +19258,8 @@ body.v119-kb-open .bottom-nav {
         btn.setAttribute('aria-label', 'Copy VIN');
         btn.setAttribute('data-copy-vin', vin);
         btn.innerHTML = COPY_SVG;
-        row.appendChild(btn);
+        const vinLeftTarget = row.querySelector('.v172-vin-left') || row;
+        vinLeftTarget.appendChild(btn);
       }
     });
   }
@@ -26193,6 +26194,13 @@ html.dark #tab-inventory .vehicle-card.v115-rendered .v115-day-badge.sold {
       // 1) Remove duplicate v114-age-dot pill so only .v115-day-badge remains
       card.querySelectorAll('.v114-age-dot').forEach(el => el.remove());
 
+      // 1b) Keep Copy icon immediately next to the VIN inside .v172-vin-left
+      const vinLeft = card.querySelector('.v172-vin-left');
+      const copyBtn = card.querySelector('.v119-copy-vin-btn');
+      if (vinLeft && copyBtn && copyBtn.parentElement !== vinLeft) {
+        vinLeft.appendChild(copyBtn);
+      }
+
       // 2) Keep only ONE progress bar directly inside .v115-body and remove stray duplicate action buttons
       const hasMini = !!card.querySelector('.v172-mini-actions');
       if (hasMini) {
@@ -26241,6 +26249,45 @@ html.dark #tab-inventory .vehicle-card.v115-rendered .v115-day-badge.sold {
   else boot();
 })();
 </script>
+
+
+<style id="v176-style">
+/* Option 3: Minimal Monochrome action icons (Light + Dark mode parity) */
+#tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v120-note-badge,
+#tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v155-quick-exp-btn,
+#tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v154-mark-sold-btn {
+  background: #F1F5F9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  color: #334155 !important;
+  box-shadow: none !important;
+}
+html.dark #tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v120-note-badge,
+html.dark #tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v155-quick-exp-btn,
+html.dark #tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v154-mark-sold-btn {
+  background: rgba(148, 163, 184, 0.14) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  color: #CBD5E1 !important;
+  box-shadow: none !important;
+}
+#tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v120-note-badge:active,
+#tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v155-quick-exp-btn:active,
+#tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v154-mark-sold-btn:active {
+  background: #E2E8F0 !important;
+  transform: scale(0.92) !important;
+}
+html.dark #tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v120-note-badge:active,
+html.dark #tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v155-quick-exp-btn:active,
+html.dark #tab-inventory .vehicle-card.v115-rendered .v172-mini-actions .v154-mark-sold-btn:active {
+  background: rgba(148, 163, 184, 0.24) !important;
+  transform: scale(0.92) !important;
+}
+#tab-inventory .vehicle-card.v115-rendered .v119-copy-vin-btn {
+  color: #94A3B8 !important;
+}
+html.dark #tab-inventory .vehicle-card.v115-rendered .v119-copy-vin-btn {
+  color: #64748B !important;
+}
+</style>
 
 </body>
 </html>
