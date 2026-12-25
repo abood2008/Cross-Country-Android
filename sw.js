@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cross-country-android-v21';
+const CACHE_NAME = 'cross-country-android-v115';
 const ZXING_URL = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const XLSX_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
 const ASSETS = [
@@ -32,6 +32,23 @@ self.addEventListener('fetch', event => {
   const isLocal = url.startsWith(self.location.origin);
   const isZxing = url.startsWith(ZXING_URL);
   if (!isLocal && !isZxing) return;
+
+  // Network-first for HTML pages so updates take effect immediately without getting stuck on stale cache
+  const isHtml = event.request.mode === 'navigate' || url.endsWith('/') || url.endsWith('.html');
+  if (isLocal && isHtml) {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then(r => r || caches.match('./index.html')))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then(cached => {
